@@ -200,6 +200,47 @@
       z-index: 50;
       display: none;
     }
+
+    /* Overlay Crop ala Pemotong Komputer */
+    #cropOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    #cropBox {
+      position: absolute;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.58), 0 0 0 1px rgba(15, 23, 42, 0.6);
+      cursor: move;
+      box-sizing: border-box;
+    }
+    .crop-grid-h, .crop-grid-v {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .crop-grid-h { left: 0; right: 0; height: 1px; }
+    .crop-grid-v { top: 0; bottom: 0; width: 1px; }
+    .crop-handle {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      transform: translate(-50%, -50%);
+    }
+    .crop-handle[data-dir="nw"] { left: 0%; top: 0%; cursor: nwse-resize; }
+    .crop-handle[data-dir="ne"] { left: 100%; top: 0%; cursor: nesw-resize; }
+    .crop-handle[data-dir="sw"] { left: 0%; top: 100%; cursor: nesw-resize; }
+    .crop-handle[data-dir="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+    .crop-handle[data-dir="n"]  { left: 50%; top: 0%; cursor: ns-resize; width: 22px; height: 8px; }
+    .crop-handle[data-dir="s"]  { left: 50%; top: 100%; cursor: ns-resize; width: 22px; height: 8px; }
+    .crop-handle[data-dir="w"]  { left: 0%; top: 50%; cursor: ew-resize; width: 8px; height: 22px; }
+    .crop-handle[data-dir="e"]  { left: 100%; top: 50%; cursor: ew-resize; width: 8px; height: 22px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -279,7 +320,7 @@
 
           <button type="button" id="selectFileBtn"
             class="px-7 py-3.5 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-semibold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition">
-            Pilih Gambar
+            Unggah Gambar
           </button>
 
           <p class="text-sm theme-text-secondary font-medium">
@@ -315,30 +356,66 @@
 
     <!-- 3. VIEW EDITOR (Tampil setelah gambar dipilih) -->
     <section id="editorView" class="hidden">
-      <!-- Baris Atas Editor -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <button type="button" id="uploadNewBtn"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl theme-surface border hover:border-blue-500 text-sm font-semibold shadow-sm transition">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          Ganti Foto
-        </button>
+      <!-- Baris Atas Editor (Gaya Toolbar Aplikasi Android Native) -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="uploadNewBtn"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl theme-surface border hover:border-blue-500 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Ganti Foto
+          </button>
+
+          <!-- Toolbar Rotasi & Balik (Segmented Android Native Style) -->
+          <div class="inline-flex items-center p-1 rounded-2xl theme-surface border shadow-sm">
+            <button type="button" id="rotateLeftBtn" title="Putar Kiri 90°" aria-label="Putar Kiri 90 derajat"
+              class="p-2 rounded-xl theme-text-secondary hover:text-blue-600 hover:bg-blue-500/10 transition active:scale-90">
+              <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+              </svg>
+            </button>
+            <span id="rotationAngleVal"
+              class="px-2 text-[11px] font-bold text-blue-600 min-w-[34px] text-center select-none">0°</span>
+            <button type="button" id="rotateRightBtn" title="Putar Kanan 90°" aria-label="Putar Kanan 90 derajat"
+              class="p-2 rounded-xl theme-text-secondary hover:text-blue-600 hover:bg-blue-500/10 transition active:scale-90">
+              <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 10H11a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6" />
+              </svg>
+            </button>
+            <span class="w-px h-5 theme-border border-r mx-1"></span>
+            <button type="button" id="flipHBtn" title="Balik Horizontal" aria-label="Balik Horizontal"
+              class="p-2 rounded-xl theme-text-secondary hover:text-blue-600 hover:bg-blue-500/10 border border-transparent transition active:scale-90">
+              <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Tombol Crop / Potong Gambar -->
+          <button type="button" id="cropToggleBtn" title="Potong Gambar (Crop)"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl theme-surface border hover:border-blue-500 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2" />
+            </svg>
+            Potong
+          </button>
+        </div>
 
         <!-- Toggle Before / After -->
-        <div class="inline-flex p-1 rounded-xl theme-muted border">
+        <div class="inline-flex p-1 rounded-2xl theme-muted border">
           <button type="button" id="viewOriginalBtn"
-            class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold theme-text-secondary transition">
+            class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold theme-text-secondary transition">
             Asli
           </button>
           <button type="button" id="viewResultBtn"
-            class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white shadow-sm transition">
+            class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white shadow-sm transition">
             Hasil
           </button>
         </div>
 
         <!-- Info Resolusi -->
-        <div id="imageInfo" class="hidden md:block text-xs font-medium theme-text-muted theme-surface px-3 py-1.5 rounded-lg border">
+        <div id="imageInfo" class="hidden md:block text-xs font-medium theme-text-muted theme-surface px-3 py-1.5 rounded-xl border">
           0 × 0 px
         </div>
       </div>
@@ -352,6 +429,24 @@
             class="checkerboard rounded-2xl overflow-hidden flex items-center justify-center relative min-h-[300px] sm:min-h-[440px] max-h-[65vh] border theme-border select-none">
 
             <canvas id="previewCanvas" class="max-w-full max-h-[62vh] w-auto h-auto object-contain block touch-none"></canvas>
+
+            <!-- Overlay Crop Interaktif -->
+            <div id="cropOverlay" class="hidden">
+              <div id="cropBox">
+                <div class="crop-grid-h" style="top: 33.33%;"></div>
+                <div class="crop-grid-h" style="top: 66.66%;"></div>
+                <div class="crop-grid-v" style="left: 33.33%;"></div>
+                <div class="crop-grid-v" style="left: 66.66%;"></div>
+                <div class="crop-handle" data-dir="nw"></div>
+                <div class="crop-handle" data-dir="ne"></div>
+                <div class="crop-handle" data-dir="sw"></div>
+                <div class="crop-handle" data-dir="se"></div>
+                <div class="crop-handle" data-dir="n"></div>
+                <div class="crop-handle" data-dir="s"></div>
+                <div class="crop-handle" data-dir="w"></div>
+                <div class="crop-handle" data-dir="e"></div>
+              </div>
+            </div>
 
             <!-- 4. LOADING / PROGRESS OVERLAY BERTAHAP -->
             <div id="loadingOverlay"
@@ -370,6 +465,9 @@
                 <span id="loadingStage" class="theme-text-muted">Tahap 1/3</span>
                 <span id="progressText" class="text-blue-600">10%</span>
               </div>
+              <p id="cacheStatusText" class="text-[11px] theme-text-muted mt-2">
+                Status Cache: Memeriksa model AI lokal...
+              </p>
 
               <!-- Tombol Batal / Fallback Instan -->
               <button type="button" id="cancelAiFallbackBtn"
@@ -379,16 +477,37 @@
             </div>
           </div>
 
-          <!-- Petunjuk Singkat & Undo -->
+          <!-- Petunjuk Singkat & Undo / Reset -->
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs theme-text-muted px-1">
             <span id="canvasHint">Tip: Gunakan mode Kuas di panel kanan untuk merapikan tepi secara manual.</span>
-            <button type="button" id="undoBtn" disabled
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold theme-muted border hover:border-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition">
-              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-              </svg>
-              Urungkan
-            </button>
+            <!-- Bar Aksi Crop (Tampil saat mode potong aktif) -->
+            <div id="cropActionBar" class="hidden flex items-center gap-1.5">
+              <span id="cropDimLabel" class="text-[11px] font-bold text-blue-600 mr-1">0 × 0</span>
+              <button type="button" id="cancelCropBtn"
+                class="px-3 py-1 rounded-lg text-xs font-semibold theme-muted border hover:border-rose-500 hover:text-rose-500 transition">
+                Batal
+              </button>
+              <button type="button" id="applyCropBtn"
+                class="px-3 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                Terapkan Potong
+              </button>
+            </div>
+            <div id="historyActionBar" class="flex items-center gap-1.5">
+              <button type="button" id="undoBtn" disabled
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold theme-muted border hover:border-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                </svg>
+                Urungkan
+              </button>
+              <button type="button" id="resetResultBtn"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold theme-muted border hover:border-rose-500 hover:text-rose-500 transition">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Reset
+              </button>
+            </div>
           </div>
         </div>
 
@@ -480,6 +599,8 @@
                 class="bg-swatch w-9 h-9 rounded-full bg-blue-700 border-2 border-transparent hover:scale-105 transition"></button>
               <button type="button" data-bg="#0f172a" title="Hitam"
                 class="bg-swatch w-9 h-9 rounded-full bg-slate-900 border-2 border-slate-600 hover:scale-105 transition"></button>
+              <button type="button" data-bg="#94a3b8" title="Abu-abu"
+                class="bg-swatch w-9 h-9 rounded-full bg-slate-400 border-2 border-transparent hover:scale-105 transition"></button>
               <label title="Pilih Warna Custom"
                 class="w-9 h-9 rounded-full border-2 theme-border-strong overflow-hidden cursor-pointer flex items-center justify-center bg-gradient-to-tr from-pink-500 via-yellow-400 to-cyan-400 hover:scale-105 transition">
                 <input type="color" id="customBgPicker" value="#0ea5e9" class="opacity-0 w-full h-full cursor-pointer" />
@@ -552,12 +673,17 @@
       maskHistory: [],
       viewMode: 'result',
       bgColor: 'transparent',
+      rotation: 0,             // Sudut rotasi dalam derajat (0, 90, 180, 270)
+      flipH: false,            // Status balik horizontal (mirror)
       brushMode: 'none',
       brushSize: 28,
       isDrawing: false,
       lastPoint: null,
       aiModule: null,
       activeJobId: 0,          // Token untuk membatalkan proses AI yang sedang berjalan
+      isCropping: false,
+      cropRect: null,          // { x, y, w, h } dalam piksel relatif terhadap canvasWrapper
+      cropDrag: null,          // { dir, startX, startY, startRect, bounds }
     };
 
     const el = {
@@ -579,12 +705,14 @@
       loadingStage: document.getElementById('loadingStage'),
       progressBar: document.getElementById('progressBar'),
       progressText: document.getElementById('progressText'),
+      cacheStatusText: document.getElementById('cacheStatusText'),
       cancelAiFallbackBtn: document.getElementById('cancelAiFallbackBtn'),
       viewOriginalBtn: document.getElementById('viewOriginalBtn'),
       viewResultBtn: document.getElementById('viewResultBtn'),
       imageInfo: document.getElementById('imageInfo'),
       downloadBtn: document.getElementById('downloadBtn'),
       undoBtn: document.getElementById('undoBtn'),
+      resetResultBtn: document.getElementById('resetResultBtn'),
       modeAiBtn: document.getElementById('modeAiBtn'),
       modeColorBtn: document.getElementById('modeColorBtn'),
       aiControls: document.getElementById('aiControls'),
@@ -596,6 +724,19 @@
       pickColorCanvasBtn: document.getElementById('pickColorCanvasBtn'),
       applyColorEraseBtn: document.getElementById('applyColorEraseBtn'),
       customBgPicker: document.getElementById('customBgPicker'),
+      rotateLeftBtn: document.getElementById('rotateLeftBtn'),
+      rotateRightBtn: document.getElementById('rotateRightBtn'),
+      flipHBtn: document.getElementById('flipHBtn'),
+      rotationAngleVal: document.getElementById('rotationAngleVal'),
+      cropToggleBtn: document.getElementById('cropToggleBtn'),
+      cropOverlay: document.getElementById('cropOverlay'),
+      cropBox: document.getElementById('cropBox'),
+      cropActionBar: document.getElementById('cropActionBar'),
+      historyActionBar: document.getElementById('historyActionBar'),
+      cropDimLabel: document.getElementById('cropDimLabel'),
+      applyCropBtn: document.getElementById('applyCropBtn'),
+      cancelCropBtn: document.getElementById('cancelCropBtn'),
+      canvasWrapper: document.getElementById('canvasWrapper'),
       brushEraseBtn: document.getElementById('brushEraseBtn'),
       brushRestoreBtn: document.getElementById('brushRestoreBtn'),
       brushOffBtn: document.getElementById('brushOffBtn'),
@@ -674,24 +815,30 @@
       if (!state.originalImage) return;
       const w = state.originalImage.naturalWidth || state.originalImage.width;
       const h = state.originalImage.naturalHeight || state.originalImage.height;
+      const isRotated90 = state.rotation === 90 || state.rotation === 270;
+      const outW = isRotated90 ? h : w;
+      const outH = isRotated90 ? w : h;
 
-      el.previewCanvas.width = w;
-      el.previewCanvas.height = h;
-      previewCtx.clearRect(0, 0, w, h);
+      el.previewCanvas.width = outW;
+      el.previewCanvas.height = outH;
+      previewCtx.clearRect(0, 0, outW, outH);
+
+      if (state.viewMode !== 'original' && state.bgColor !== 'transparent') {
+        previewCtx.fillStyle = state.bgColor;
+        previewCtx.fillRect(0, 0, outW, outH);
+      }
+
+      previewCtx.save();
+      previewCtx.translate(outW / 2, outH / 2);
+      previewCtx.rotate((state.rotation * Math.PI) / 180);
+      if (state.flipH) previewCtx.scale(-1, 1);
 
       if (state.viewMode === 'original') {
-        previewCtx.drawImage(state.originalImage, 0, 0, w, h);
-        return;
+        previewCtx.drawImage(state.originalImage, -w / 2, -h / 2, w, h);
+      } else if (state.resultCanvas) {
+        previewCtx.drawImage(state.resultCanvas, -w / 2, -h / 2, w, h);
       }
-
-      if (state.bgColor !== 'transparent') {
-        previewCtx.fillStyle = state.bgColor;
-        previewCtx.fillRect(0, 0, w, h);
-      }
-
-      if (state.resultCanvas) {
-        previewCtx.drawImage(state.resultCanvas, 0, 0, w, h);
-      }
+      previewCtx.restore();
     }
 
     function pushUndoSnapshot() {
@@ -728,6 +875,9 @@
         state.originalDataUrl = src;
         state.workingDataUrl = createResizedWorkingUrl(img);
         state.maskHistory = [];
+        state.rotation = 0;
+        state.flipH = false;
+        el.rotationAngleVal.textContent = '0°';
         el.undoBtn.disabled = true;
 
         const w = img.naturalWidth || img.width;
@@ -752,27 +902,35 @@
           applyMagicColorRemoval();
         }
       };
-      img.onerror = () => showToast('Gagal memuat gambar. Pastikan file valid.', 'error');
+      img.onerror = () => {
+        setLoading(false);
+        showToast('Gagal memuat gambar. Coba file lain.', 'error');
+      };
       img.src = src;
     }
 
-    /* --- 4. AI LAZY-LOADING + TOMBOL BATAL/FALLBACK --- */
+    /* --- 4. AI LAZY-LOADING (@imgly/background-removal@1.4.5) + TOMBOL BATAL/FALLBACK --- */
     async function runSmartBackgroundRemoval() {
       if (!state.workingDataUrl) return;
       const jobId = ++state.activeJobId;
       pushUndoSnapshot();
+      const isCached = localStorage.getItem('hapusbg_model_cached') === '1';
+      el.cacheStatusText.textContent = isCached
+        ? 'Status Cache: Model AI tersimpan di browser (lebih cepat).'
+        : 'Status Cache: Unduhan pertama model AI (otomatis disimpan di browser).';
+
       setLoading(true, 'Menyiapkan gambar...', 'Menginisialisasi AI lokal di browser.', 12, 'Tahap 1/3');
 
       try {
         if (!state.aiModule) {
-          state.aiModule = await import('https://esm.sh/@imgly/background-removal@1.5.5');
+          state.aiModule = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
         }
         if (jobId !== state.activeJobId) return;
 
         const removeBackground = state.aiModule.removeBackground || state.aiModule.default;
         if (typeof removeBackground !== 'function') throw new Error('Modul AI tidak tersedia');
 
-        setLoading(true, 'Mendeteksi objek...', 'Memisahkan subjek utama dari latar belakang.', 35, 'Tahap 2/3');
+        setLoading(true, 'Memproses gambar...', 'Memisahkan subjek utama dari latar belakang.', 35, 'Tahap 2/3');
 
         const blob = await removeBackground(state.workingDataUrl, {
           progress: (key, current, total) => {
@@ -782,8 +940,8 @@
               const isFetch = key.includes('fetch');
               setLoading(
                 true,
-                isFetch ? 'Mengunduh model AI...' : 'Mendeteksi objek...',
-                isFetch ? 'Hanya diunduh sekali, selanjutnya instan.' : 'Menyempurnakan tepi objek...',
+                isFetch ? 'Mengunduh model AI...' : 'Memproses gambar...',
+                isFetch ? 'Hanya diunduh sekali, selanjutnya instan.' : 'Finishing & menyempurnakan tepi objek...',
                 pct,
                 isFetch ? 'Tahap 1/3' : 'Tahap 3/3'
               );
@@ -792,6 +950,7 @@
         });
 
         if (jobId !== state.activeJobId) return;
+        try { localStorage.setItem('hapusbg_model_cached', '1'); } catch (e) {}
 
         const resultUrl = URL.createObjectURL(blob);
         const resImg = new Image();
@@ -931,7 +1090,23 @@
       const rect = el.previewCanvas.getBoundingClientRect();
       const scaleX = el.previewCanvas.width / rect.width;
       const scaleY = el.previewCanvas.height / rect.height;
-      return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY, scale: scaleX };
+      const displayX = (clientX - rect.left) * scaleX;
+      const displayY = (clientY - rect.top) * scaleY;
+
+      // Transformasi balik koordinat agar kuas & pipet akurat saat gambar diputar/dibalik
+      const outW = el.previewCanvas.width;
+      const outH = el.previewCanvas.height;
+      const imgW = state.originalImage ? (state.originalImage.naturalWidth || state.originalImage.width) : outW;
+      const imgH = state.originalImage ? (state.originalImage.naturalHeight || state.originalImage.height) : outH;
+
+      let cx = displayX - outW / 2;
+      let cy = displayY - outH / 2;
+      const rad = (-state.rotation * Math.PI) / 180;
+      const rx = cx * Math.cos(rad) - cy * Math.sin(rad);
+      const ry = cx * Math.sin(rad) + cy * Math.cos(rad);
+      const fx = state.flipH ? -rx : rx;
+
+      return { x: fx + imgW / 2, y: ry + imgH / 2, scale: scaleX };
     }
 
     function applyBrushStroke(from, to) {
@@ -1077,6 +1252,32 @@
       renderPreview();
     });
 
+    el.rotateLeftBtn.addEventListener('click', () => {
+      if (!state.originalImage) return;
+      state.rotation = (state.rotation + 270) % 360;
+      el.rotationAngleVal.textContent = `${state.rotation}°`;
+      renderPreview();
+      showToast(`Gambar diputar ke kiri (${state.rotation}°)`, 'info');
+    });
+
+    el.rotateRightBtn.addEventListener('click', () => {
+      if (!state.originalImage) return;
+      state.rotation = (state.rotation + 90) % 360;
+      el.rotationAngleVal.textContent = `${state.rotation}°`;
+      renderPreview();
+      showToast(`Gambar diputar ke kanan (${state.rotation}°)`, 'info');
+    });
+
+    el.flipHBtn.addEventListener('click', () => {
+      if (!state.originalImage) return;
+      state.flipH = !state.flipH;
+      el.flipHBtn.classList.toggle('border-blue-600', state.flipH);
+      el.flipHBtn.classList.toggle('bg-blue-600/10', state.flipH);
+      el.flipHBtn.classList.toggle('text-blue-600', state.flipH);
+      renderPreview();
+      showToast(state.flipH ? 'Gambar dibalik secara horizontal.' : 'Posisi balik dinonaktifkan.', 'info');
+    });
+
     el.brushEraseBtn.addEventListener('click', () => setBrushMode(state.brushMode === 'erase' ? 'none' : 'erase'));
     el.brushRestoreBtn.addEventListener('click', () => setBrushMode(state.brushMode === 'restore' ? 'none' : 'restore'));
     el.brushOffBtn.addEventListener('click', () => setBrushMode('none'));
@@ -1156,22 +1357,254 @@
       showToast('Perubahan terakhir diurungkan.', 'info');
     });
 
+    el.resetResultBtn.addEventListener('click', () => {
+      if (!state.originalImage || !state.resultCanvas) return;
+      pushUndoSnapshot();
+      const ctx = state.resultCanvas.getContext('2d');
+      ctx.clearRect(0, 0, state.resultCanvas.width, state.resultCanvas.height);
+      ctx.drawImage(state.originalImage, 0, 0, state.resultCanvas.width, state.resultCanvas.height);
+      state.bgColor = 'transparent';
+      state.rotation = 0;
+      state.flipH = false;
+      el.rotationAngleVal.textContent = '0°';
+      el.flipHBtn.classList.remove('border-blue-600', 'bg-blue-600/10', 'text-blue-600');
+      setBrushMode('none');
+      setViewMode('result');
+      renderPreview();
+      showToast('Hasil direset ke gambar asli.', 'info');
+    });
+
     el.downloadBtn.addEventListener('click', () => {
       if (!state.resultCanvas) return;
+      const w = state.resultCanvas.width;
+      const h = state.resultCanvas.height;
+      const isRotated90 = state.rotation === 90 || state.rotation === 270;
+      const outW = isRotated90 ? h : w;
+      const outH = isRotated90 ? w : h;
+
       const out = document.createElement('canvas');
-      out.width = state.resultCanvas.width;
-      out.height = state.resultCanvas.height;
+      out.width = outW;
+      out.height = outH;
       const ctx = out.getContext('2d');
       if (state.bgColor !== 'transparent') {
         ctx.fillStyle = state.bgColor;
-        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.fillRect(0, 0, outW, outH);
       }
-      ctx.drawImage(state.resultCanvas, 0, 0);
+      ctx.save();
+      ctx.translate(outW / 2, outH / 2);
+      ctx.rotate((state.rotation * Math.PI) / 180);
+      if (state.flipH) ctx.scale(-1, 1);
+      ctx.drawImage(state.resultCanvas, -w / 2, -h / 2, w, h);
+      ctx.restore();
+
       const link = document.createElement('a');
       link.download = `hapusbg-${Date.now()}.png`;
       link.href = out.toDataURL('image/png');
       link.click();
       showToast('Gambar PNG berhasil diunduh!', 'success');
+    });
+
+    /* --- 9. SISTEM CROP / POTONG GAMBAR ALA KOMPUTER --- */
+    function getCanvasBoundsInWrapper() {
+      const wrapRect = el.canvasWrapper.getBoundingClientRect();
+      const canRect = el.previewCanvas.getBoundingClientRect();
+      return {
+        left: canRect.left - wrapRect.left,
+        top: canRect.top - wrapRect.top,
+        width: canRect.width,
+        height: canRect.height,
+      };
+    }
+
+    function updateCropBoxUI() {
+      if (!state.cropRect) return;
+      const b = getCanvasBoundsInWrapper();
+      const { x, y, w, h } = state.cropRect;
+      el.cropBox.style.left = `${x}px`;
+      el.cropBox.style.top = `${y}px`;
+      el.cropBox.style.width = `${w}px`;
+      el.cropBox.style.height = `${h}px`;
+
+      if (b.width > 0 && b.height > 0) {
+        const pxW = Math.round((w / b.width) * el.previewCanvas.width);
+        const pxH = Math.round((h / b.height) * el.previewCanvas.height);
+        el.cropDimLabel.textContent = `${pxW} × ${pxH} px`;
+      }
+    }
+
+    function enterCropMode() {
+      if (!state.originalImage) return;
+      setBrushMode('none');
+      state.isCropping = true;
+      el.cropToggleBtn.classList.add('border-blue-600', 'bg-blue-600/10', 'text-blue-600');
+      el.cropOverlay.classList.remove('hidden');
+      el.cropActionBar.classList.remove('hidden');
+      el.historyActionBar.classList.add('hidden');
+      el.canvasHint.textContent = 'Geser sudut atau sisi kotak untuk memotong area gambar.';
+
+      const b = getCanvasBoundsInWrapper();
+      const padX = b.width * 0.08;
+      const padY = b.height * 0.08;
+      state.cropRect = {
+        x: b.left + padX,
+        y: b.top + padY,
+        w: Math.max(40, b.width - padX * 2),
+        h: Math.max(40, b.height - padY * 2),
+      };
+      updateCropBoxUI();
+    }
+
+    function exitCropMode() {
+      state.isCropping = false;
+      state.cropDrag = null;
+      el.cropToggleBtn.classList.remove('border-blue-600', 'bg-blue-600/10', 'text-blue-600');
+      el.cropOverlay.classList.add('hidden');
+      el.cropActionBar.classList.add('hidden');
+      el.historyActionBar.classList.remove('hidden');
+      el.canvasHint.textContent = 'Tip: Gunakan mode Kuas di panel kanan untuk merapikan tepi secara manual.';
+    }
+
+    function applyCropSelection() {
+      if (!state.isCropping || !state.cropRect || !state.originalImage || !state.resultCanvas) return;
+      const b = getCanvasBoundsInWrapper();
+      if (b.width <= 0 || b.height <= 0) return;
+
+      const relX = (state.cropRect.x - b.left) / b.width;
+      const relY = (state.cropRect.y - b.top) / b.height;
+      const relW = state.cropRect.w / b.width;
+      const relH = state.cropRect.h / b.height;
+
+      const fullW = el.previewCanvas.width;
+      const fullH = el.previewCanvas.height;
+      const sx = Math.max(0, Math.round(relX * fullW));
+      const sy = Math.max(0, Math.round(relY * fullH));
+      const sw = Math.max(10, Math.min(fullW - sx, Math.round(relW * fullW)));
+      const sh = Math.max(10, Math.min(fullH - sy, Math.round(relH * fullH)));
+
+      // Render versi full-transformed untuk original & result agar tetap sinkron
+      const makeCroppedCanvas = (source) => {
+        const temp = document.createElement('canvas');
+        temp.width = fullW;
+        temp.height = fullH;
+        const tCtx = temp.getContext('2d');
+        const ow = state.originalImage.naturalWidth || state.originalImage.width;
+        const oh = state.originalImage.naturalHeight || state.originalImage.height;
+        tCtx.save();
+        tCtx.translate(fullW / 2, fullH / 2);
+        tCtx.rotate((state.rotation * Math.PI) / 180);
+        if (state.flipH) tCtx.scale(-1, 1);
+        tCtx.drawImage(source, -ow / 2, -oh / 2, ow, oh);
+        tCtx.restore();
+
+        const out = document.createElement('canvas');
+        out.width = sw;
+        out.height = sh;
+        out.getContext('2d').drawImage(temp, sx, sy, sw, sh, 0, 0, sw, sh);
+        return out;
+      };
+
+      const croppedOrigCanvas = makeCroppedCanvas(state.originalImage);
+      const croppedResCanvas = makeCroppedCanvas(state.resultCanvas);
+
+      const newOrigUrl = croppedOrigCanvas.toDataURL('image/png');
+      const newImg = new Image();
+      newImg.onload = () => {
+        state.originalImage = newImg;
+        state.originalDataUrl = newOrigUrl;
+        state.workingDataUrl = createResizedWorkingUrl(newImg);
+        state.resultCanvas = croppedResCanvas;
+        state.rotation = 0;
+        state.flipH = false;
+        state.maskHistory = [];
+        el.rotationAngleVal.textContent = '0°';
+        el.flipHBtn.classList.remove('border-blue-600', 'bg-blue-600/10', 'text-blue-600');
+        el.undoBtn.disabled = true;
+        el.imageInfo.textContent = `${sw} × ${sh} px`;
+        exitCropMode();
+        renderPreview();
+        showToast(`Gambar dipotong menjadi ${sw} × ${sh} px!`, 'success');
+      };
+      newImg.src = newOrigUrl;
+    }
+
+    function startCropDrag(clientX, clientY, dir) {
+      if (!state.isCropping || !state.cropRect) return;
+      state.cropDrag = {
+        dir,
+        startX: clientX,
+        startY: clientY,
+        startRect: { ...state.cropRect },
+        bounds: getCanvasBoundsInWrapper(),
+      };
+    }
+
+    function moveCropDrag(clientX, clientY) {
+      if (!state.cropDrag) return;
+      const { dir, startX, startY, startRect, bounds } = state.cropDrag;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      const minSize = 36;
+      const maxX = bounds.left + bounds.width;
+      const maxY = bounds.top + bounds.height;
+
+      let { x, y, w, h } = startRect;
+
+      if (dir === 'move') {
+        x = Math.max(bounds.left, Math.min(maxX - w, x + dx));
+        y = Math.max(bounds.top, Math.min(maxY - h, y + dy));
+      } else {
+        if (dir.includes('w')) {
+          const newX = Math.max(bounds.left, Math.min(x + w - minSize, x + dx));
+          w = w + (x - newX);
+          x = newX;
+        }
+        if (dir.includes('e')) {
+          w = Math.max(minSize, Math.min(maxX - x, w + dx));
+        }
+        if (dir.includes('n')) {
+          const newY = Math.max(bounds.top, Math.min(y + h - minSize, y + dy));
+          h = h + (y - newY);
+          y = newY;
+        }
+        if (dir.includes('s')) {
+          h = Math.max(minSize, Math.min(maxY - y, h + dy));
+        }
+      }
+
+      state.cropRect = { x, y, w, h };
+      updateCropBoxUI();
+    }
+
+    el.cropToggleBtn.addEventListener('click', () => {
+      if (state.isCropping) exitCropMode();
+      else enterCropMode();
+    });
+    el.cancelCropBtn.addEventListener('click', exitCropMode);
+    el.applyCropBtn.addEventListener('click', applyCropSelection);
+
+    el.cropBox.addEventListener('mousedown', (e) => {
+      const dir = e.target.dataset.dir || 'move';
+      e.preventDefault();
+      e.stopPropagation();
+      startCropDrag(e.clientX, e.clientY, dir);
+    });
+    window.addEventListener('mousemove', (e) => moveCropDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => { state.cropDrag = null; });
+
+    el.cropBox.addEventListener('touchstart', (e) => {
+      const dir = e.target.dataset.dir || 'move';
+      e.preventDefault();
+      e.stopPropagation();
+      startCropDrag(e.touches[0].clientX, e.touches[0].clientY, dir);
+    }, { passive: false });
+    window.addEventListener('touchmove', (e) => {
+      if (!state.cropDrag) return;
+      e.preventDefault();
+      moveCropDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    window.addEventListener('touchend', () => { state.cropDrag = null; });
+    window.addEventListener('resize', () => {
+      if (state.isCropping) exitCropMode();
     });
   </script>
 </body>
