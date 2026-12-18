@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HapusBG Gratis — Hapus Background Foto Otomatis</title>
+  <!-- Preconnect untuk mempercepat DNS/TLS font & CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inisialisasi tema lebih awal agar tidak berkedip (no FOUC) -->
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('theme') || 'auto';
+        document.documentElement.setAttribute('data-theme', saved);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'auto');
+      }
+    })();
+  </script>
+
+  <style>
+    /* CSS Variables untuk Mode Terang (Default) */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-muted: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.9);
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --checker-a: #e2e8f0;
+      --checker-b: #ffffff;
+      --overlay-bg: rgba(255, 255, 255, 0.88);
+      --scrollbar-track: #f1f5f9;
+      --scrollbar-thumb: #cbd5e1;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+    }
+
+    /* Mode Redup/Gelap mengikuti default Chrome */
+    @media (prefers-color-scheme: dark) {
+      :root[data-theme="auto"] {
+        --bg-page: #0f172a;
+        --bg-surface: #1e293b;
+        --bg-surface-muted: #0f172a;
+        --bg-header: rgba(15, 23, 42, 0.9);
+        --border-subtle: #334155;
+        --border-strong: #475569;
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --checker-a: #334155;
+        --checker-b: #1e293b;
+        --overlay-bg: rgba(15, 23, 42, 0.88);
+        --scrollbar-track: #0f172a;
+        --scrollbar-thumb: #334155;
+      }
+    }
+
+    /* Mode Redup/Gelap saat dipilih manual */
+    :root[data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-surface-muted: #0f172a;
+      --bg-header: rgba(15, 23, 42, 0.9);
+      --border-subtle: #334155;
+      --border-strong: #475569;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --checker-a: #334155;
+      --checker-b: #1e293b;
+      --overlay-bg: rgba(15, 23, 42, 0.88);
+      --scrollbar-track: #0f172a;
+      --scrollbar-thumb: #334155;
+    }
+
+    /* Mode Terang saat dipilih manual */
+    :root[data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-muted: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.9);
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --checker-a: #e2e8f0;
+      --checker-b: #ffffff;
+      --overlay-bg: rgba(255, 255, 255, 0.88);
+      --scrollbar-track: #f1f5f9;
+      --scrollbar-thumb: #cbd5e1;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-header {
+      background-color: var(--bg-header);
+      border-color: var(--border-subtle);
+    }
+
+    .theme-muted {
+      background-color: var(--bg-surface-muted);
+      border-color: var(--border-subtle);
+    }
+
+    .theme-text-secondary {
+      color: var(--text-secondary);
+    }
+
+    .theme-text-muted {
+      color: var(--text-muted);
+    }
+
+    .theme-border {
+      border-color: var(--border-subtle);
+    }
+
+    .theme-border-strong {
+      border-color: var(--border-strong);
+    }
+
+    .theme-overlay {
+      background-color: var(--overlay-bg);
+    }
+
+    /* Pola Checkerboard Transparan adaptif */
+    .checkerboard {
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      background-color: var(--checker-b);
+    }
+
+    /* Kustomisasi Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 9999px;
+    }
+
+    /* Animasi Halus */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes shimmerProgress {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .progress-animated {
+      background: linear-gradient(90deg, #2563eb 0%, #3b82f6 50%, #60a5fa 75%, #2563eb 100%);
+      background-size: 200% 100%;
+      animation: shimmerProgress 1.6s linear infinite;
+    }
+
+    /* Indikator kursor kuas pada canvas */
+    #brushCursor {
+      pointer-events: none;
+      position: fixed;
+      border: 2px solid var(--text-primary);
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      z-index: 50;
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Indikator kursor melingkar untuk Kuas Erase/Restore -->
+  <div id="brushCursor"></div>
+
+  <!-- Toast / Notifikasi (Pengganti alert()) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- 1. HEADER MINIMALIS -->
+  <header class="theme-header backdrop-blur-md border-b sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <a href="#" id="logoResetBtn" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm shadow-blue-600/30 group-hover:bg-blue-700 transition">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-extrabold text-lg tracking-tight">hapus<span class="text-blue-600">.bg</span></span>
+          <span class="hidden sm:block text-[11px] font-medium theme-text-muted">Hapus Latar Belakang Instan</span>
+        </div>
+      </a>
+
+      <!-- Badge Gratis & Toggle Tema -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          100% Gratis &amp; Privat
+        </span>
+
+        <!-- Tombol Toggle Tema (Auto / Terang / Redup) -->
+        <button type="button" id="themeToggleBtn" title="Ganti Tema (Otomatis / Terang / Redup)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl theme-surface border text-xs font-semibold hover:border-blue-500 transition shadow-sm active:scale-95">
+          <!-- Ikon Matahari (tampil di dark) -->
+          <svg id="iconSun" class="w-4 h-4 text-amber-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Ikon Bulan (tampil di light) -->
+          <svg id="iconMoon" class="w-4 h-4 text-slate-600 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span id="themeLabel" class="hidden sm:inline">Auto</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- 2. VIEW UPLOAD (Tampil instan tanpa menunggu JS AI) -->
+    <section id="uploadView" class="flex flex-col items-center justify-center text-center">
+      <div class="max-w-2xl mx-auto mb-8 sm:mb-10">
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          Hapus Background Foto<br class="hidden sm:inline" />
+          <span class="text-blue-600">Otomatis &amp; Gratis</span>
+        </h1>
+        <p class="mt-3 sm:mt-4 text-sm sm:text-base theme-text-secondary leading-relaxed">
+          Tanpa daftar, tanpa watermark, dan tanpa server luar. Semua foto diproses langsung di browser Anda sehingga privasi tetap aman 100%.
+        </p>
+      </div>
+
+      <!-- Area Drag & Drop -->
+      <div id="dropZone"
+        class="w-full max-w-xl theme-surface rounded-3xl border-2 border-dashed theme-border-strong hover:border-blue-500 transition-all duration-200 p-8 sm:p-12 shadow-sm cursor-pointer relative overflow-hidden group">
+        <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp" class="hidden" />
+
+        <div class="flex flex-col items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-blue-500/10 text-blue-600 flex items-center justify-center group-hover:scale-105 transition-transform animate-float">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+
+          <button type="button" id="selectFileBtn"
+            class="px-7 py-3.5 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-semibold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition">
+            Pilih Gambar
+          </button>
+
+          <p class="text-sm theme-text-secondary font-medium">
+            atau seret &amp; jatuhkan file di sini
+          </p>
+          <p class="text-xs theme-text-muted">
+            Mendukung format PNG, JPG, WEBP • Pratinjau cepat otomatis
+          </p>
+        </div>
+      </div>
+
+      <!-- Contoh Gambar Demo -->
+      <div class="mt-8 w-full max-w-xl">
+        <p class="text-xs font-semibold theme-text-muted uppercase tracking-wider mb-3">
+          Tidak ada gambar? Coba contoh demo instan:
+        </p>
+        <div class="flex items-center justify-center gap-3 flex-wrap">
+          <button type="button" data-demo="person" class="demo-btn group relative rounded-xl overflow-hidden border-2 theme-border hover:border-blue-500 transition shadow-sm theme-surface p-1.5">
+            <div id="demoThumbPerson" class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden theme-muted flex items-center justify-center"></div>
+            <span class="block text-[11px] font-semibold theme-text-secondary mt-1">Pasfoto</span>
+          </button>
+          <button type="button" data-demo="product" class="demo-btn group relative rounded-xl overflow-hidden border-2 theme-border hover:border-blue-500 transition shadow-sm theme-surface p-1.5">
+            <div id="demoThumbProduct" class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden theme-muted flex items-center justify-center"></div>
+            <span class="block text-[11px] font-semibold theme-text-secondary mt-1">Produk</span>
+          </button>
+          <button type="button" data-demo="logo" class="demo-btn group relative rounded-xl overflow-hidden border-2 theme-border hover:border-blue-500 transition shadow-sm theme-surface p-1.5">
+            <div id="demoThumbLogo" class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden theme-muted flex items-center justify-center"></div>
+            <span class="block text-[11px] font-semibold theme-text-secondary mt-1">Stiker</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VIEW EDITOR (Tampil setelah gambar dipilih) -->
+    <section id="editorView" class="hidden">
+      <!-- Baris Atas Editor -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <button type="button" id="uploadNewBtn"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl theme-surface border hover:border-blue-500 text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Ganti Foto
+        </button>
+
+        <!-- Toggle Before / After -->
+        <div class="inline-flex p-1 rounded-xl theme-muted border">
+          <button type="button" id="viewOriginalBtn"
+            class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold theme-text-secondary transition">
+            Asli
+          </button>
+          <button type="button" id="viewResultBtn"
+            class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white shadow-sm transition">
+            Hasil
+          </button>
+        </div>
+
+        <!-- Info Resolusi -->
+        <div id="imageInfo" class="hidden md:block text-xs font-medium theme-text-muted theme-surface px-3 py-1.5 rounded-lg border">
+          0 × 0 px
+        </div>
+      </div>
+
+      <!-- Grid Utama Editor -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- AREA PREVIEW CANVAS -->
+        <div class="lg:col-span-8 theme-surface rounded-3xl border shadow-sm p-3 sm:p-5 relative">
+          <div id="canvasWrapper"
+            class="checkerboard rounded-2xl overflow-hidden flex items-center justify-center relative min-h-[300px] sm:min-h-[440px] max-h-[65vh] border theme-border select-none">
+
+            <canvas id="previewCanvas" class="max-w-full max-h-[62vh] w-auto h-auto object-contain block touch-none"></canvas>
+
+            <!-- 4. LOADING / PROGRESS OVERLAY BERTAHAP -->
+            <div id="loadingOverlay"
+              class="hidden absolute inset-0 theme-overlay backdrop-blur-sm z-30 flex flex-col items-center justify-center p-6 text-center">
+              <div class="w-12 h-12 rounded-full border-4 border-blue-500/20 border-t-blue-600 animate-spin mb-4"></div>
+              <p id="loadingTitle" class="font-bold text-base">Menyiapkan gambar...</p>
+              <p id="loadingSubtitle" class="text-xs sm:text-sm theme-text-muted mt-1 max-w-xs">
+                Mengoptimalkan resolusi agar pemrosesan lebih cepat.
+              </p>
+
+              <!-- Progress Bar Halus -->
+              <div class="w-full max-w-xs theme-muted rounded-full h-2.5 mt-4 overflow-hidden border theme-border">
+                <div id="progressBar" class="progress-animated h-full rounded-full transition-all duration-300" style="width: 10%"></div>
+              </div>
+              <div class="flex items-center justify-between w-full max-w-xs mt-1.5 text-[11px] font-semibold">
+                <span id="loadingStage" class="theme-text-muted">Tahap 1/3</span>
+                <span id="progressText" class="text-blue-600">10%</span>
+              </div>
+
+              <!-- Tombol Batal / Fallback Instan -->
+              <button type="button" id="cancelAiFallbackBtn"
+                class="mt-5 px-4 py-2 rounded-xl theme-surface border theme-border-strong hover:border-blue-500 text-xs font-semibold shadow-sm transition active:scale-95">
+                ⚡ Batal &amp; Pakai Hapus Warna Instan
+              </button>
+            </div>
+          </div>
+
+          <!-- Petunjuk Singkat & Undo -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs theme-text-muted px-1">
+            <span id="canvasHint">Tip: Gunakan mode Kuas di panel kanan untuk merapikan tepi secara manual.</span>
+            <button type="button" id="undoBtn" disabled
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold theme-muted border hover:border-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+              </svg>
+              Urungkan
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL KONTROL KANAN -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+
+          <!-- Tombol Download Utama -->
+          <div class="theme-surface rounded-3xl border shadow-sm p-5">
+            <button type="button" id="downloadBtn"
+              class="w-full py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download PNG
+            </button>
+            <p class="text-[11px] text-center theme-text-muted mt-2.5">
+              Tajam tanpa watermark • Format PNG
+            </p>
+          </div>
+
+          <!-- Panel Mode Penghapus (AI Otomatis vs Magic Eraser) -->
+          <div class="theme-surface rounded-3xl border shadow-sm p-5">
+            <h2 class="text-xs font-bold theme-text-muted uppercase tracking-wider mb-3">
+              Mode Penghapus
+            </h2>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <button type="button" id="modeAiBtn"
+                class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-600/10 text-blue-600 transition">
+                ✨ AI Otomatis
+              </button>
+              <button type="button" id="modeColorBtn"
+                class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 theme-border theme-surface theme-text-secondary hover:border-blue-400 transition">
+                🪄 Hapus Warna
+              </button>
+            </div>
+
+            <!-- Kontrol AI Otomatis -->
+            <div id="aiControls" class="text-xs theme-text-secondary space-y-2.5">
+              <p class="leading-relaxed">
+                Mendeteksi objek utama secara otomatis dengan AI (*lazy loading*, diunduh hanya saat dibutuhkan).
+              </p>
+              <button type="button" id="runAiBtn"
+                class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">
+                Jalankan Ulang AI Otomatis
+              </button>
+            </div>
+
+            <!-- Kontrol Magic Eraser / Chroma Key -->
+            <div id="colorControls" class="hidden space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-medium theme-text-secondary mb-1">
+                  <span>Toleransi Warna</span>
+                  <span id="toleranceVal" class="font-bold text-blue-600">35</span>
+                </div>
+                <input type="range" id="toleranceSlider" min="5" max="120" value="35"
+                  class="w-full accent-blue-600 h-2 theme-muted rounded-lg cursor-pointer" />
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium theme-text-secondary">Target Warna:</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="pickColorCanvasBtn"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold theme-muted border hover:border-blue-500 transition">
+                    Pipet Foto
+                  </button>
+                  <input type="color" id="targetColorPicker" value="#ffffff"
+                    class="w-7 h-7 rounded-lg cursor-pointer border theme-border p-0.5 theme-surface" />
+                </div>
+              </div>
+              <button type="button" id="applyColorEraseBtn"
+                class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
+                Terapkan Hapus Warna
+              </button>
+            </div>
+          </div>
+
+          <!-- 5. GANTI WARNA BACKGROUND -->
+          <div class="theme-surface rounded-3xl border shadow-sm p-5">
+            <h2 class="text-xs font-bold theme-text-muted uppercase tracking-wider mb-3">
+              Warna Background
+            </h2>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" data-bg="transparent" title="Transparan"
+                class="bg-swatch w-9 h-9 rounded-full checkerboard border-2 border-blue-600 ring-2 ring-blue-500/30 transition"></button>
+              <button type="button" data-bg="#ffffff" title="Putih"
+                class="bg-swatch w-9 h-9 rounded-full bg-white border-2 border-slate-300 hover:scale-105 transition"></button>
+              <button type="button" data-bg="#dc2626" title="Merah Pasfoto"
+                class="bg-swatch w-9 h-9 rounded-full bg-red-600 border-2 border-transparent hover:scale-105 transition"></button>
+              <button type="button" data-bg="#1d4ed8" title="Biru Pasfoto"
+                class="bg-swatch w-9 h-9 rounded-full bg-blue-700 border-2 border-transparent hover:scale-105 transition"></button>
+              <button type="button" data-bg="#0f172a" title="Hitam"
+                class="bg-swatch w-9 h-9 rounded-full bg-slate-900 border-2 border-slate-600 hover:scale-105 transition"></button>
+              <label title="Pilih Warna Custom"
+                class="w-9 h-9 rounded-full border-2 theme-border-strong overflow-hidden cursor-pointer flex items-center justify-center bg-gradient-to-tr from-pink-500 via-yellow-400 to-cyan-400 hover:scale-105 transition">
+                <input type="color" id="customBgPicker" value="#0ea5e9" class="opacity-0 w-full h-full cursor-pointer" />
+              </label>
+            </div>
+          </div>
+
+          <!-- 6. KUAS MANUAL (ERASE / RESTORE) -->
+          <div class="theme-surface rounded-3xl border shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-xs font-bold theme-text-muted uppercase tracking-wider">
+                Kuas Manual
+              </h2>
+              <button type="button" id="brushOffBtn"
+                class="text-[11px] font-semibold text-blue-600 hover:underline hidden">
+                Matikan Kuas
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <button type="button" id="brushEraseBtn"
+                class="py-2 px-3 rounded-xl text-xs font-semibold border theme-border theme-surface hover:border-rose-400 flex items-center justify-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Hapus
+              </button>
+              <button type="button" id="brushRestoreBtn"
+                class="py-2 px-3 rounded-xl text-xs font-semibold border theme-border theme-surface hover:border-emerald-400 flex items-center justify-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+                Pulihkan
+              </button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-medium theme-text-secondary mb-1">
+                <span>Ukuran Kuas</span>
+                <span id="brushSizeVal" class="font-bold">28 px</span>
+              </div>
+              <input type="range" id="brushSizeSlider" min="6" max="100" value="28"
+                class="w-full accent-blue-600 h-2 theme-muted rounded-lg cursor-pointer" />
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER COPYRIGHT -->
+  <footer class="border-t theme-surface py-5 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs theme-text-muted">
+      <p>&copy; 2026 <strong>Abdan. dev</strong> &mdash; All rights reserved.</p>
+      <p>100% client-side &bull; Foto tidak pernah diunggah ke server mana pun.</p>
+    </div>
+  </footer>
+
+  <!-- LOGIKA APLIKASI -->
+  <script type="module">
+    const MAX_PREVIEW_DIM = 1280; // Batas sisi terpanjang agar pemrosesan cepat di mobile
+
+    const state = {
+      originalImage: null,
+      originalDataUrl: null,
+      workingDataUrl: null,    // Data URL hasil resize pintar (maks 1280px) untuk AI cepat
+      resultCanvas: null,
+      maskHistory: [],
+      viewMode: 'result',
+      bgColor: 'transparent',
+      brushMode: 'none',
+      brushSize: 28,
+      isDrawing: false,
+      lastPoint: null,
+      aiModule: null,
+      activeJobId: 0,          // Token untuk membatalkan proses AI yang sedang berjalan
+    };
+
+    const el = {
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      iconSun: document.getElementById('iconSun'),
+      iconMoon: document.getElementById('iconMoon'),
+      themeLabel: document.getElementById('themeLabel'),
+      uploadView: document.getElementById('uploadView'),
+      editorView: document.getElementById('editorView'),
+      dropZone: document.getElementById('dropZone'),
+      fileInput: document.getElementById('fileInput'),
+      selectFileBtn: document.getElementById('selectFileBtn'),
+      uploadNewBtn: document.getElementById('uploadNewBtn'),
+      logoResetBtn: document.getElementById('logoResetBtn'),
+      previewCanvas: document.getElementById('previewCanvas'),
+      loadingOverlay: document.getElementById('loadingOverlay'),
+      loadingTitle: document.getElementById('loadingTitle'),
+      loadingSubtitle: document.getElementById('loadingSubtitle'),
+      loadingStage: document.getElementById('loadingStage'),
+      progressBar: document.getElementById('progressBar'),
+      progressText: document.getElementById('progressText'),
+      cancelAiFallbackBtn: document.getElementById('cancelAiFallbackBtn'),
+      viewOriginalBtn: document.getElementById('viewOriginalBtn'),
+      viewResultBtn: document.getElementById('viewResultBtn'),
+      imageInfo: document.getElementById('imageInfo'),
+      downloadBtn: document.getElementById('downloadBtn'),
+      undoBtn: document.getElementById('undoBtn'),
+      modeAiBtn: document.getElementById('modeAiBtn'),
+      modeColorBtn: document.getElementById('modeColorBtn'),
+      aiControls: document.getElementById('aiControls'),
+      colorControls: document.getElementById('colorControls'),
+      runAiBtn: document.getElementById('runAiBtn'),
+      toleranceSlider: document.getElementById('toleranceSlider'),
+      toleranceVal: document.getElementById('toleranceVal'),
+      targetColorPicker: document.getElementById('targetColorPicker'),
+      pickColorCanvasBtn: document.getElementById('pickColorCanvasBtn'),
+      applyColorEraseBtn: document.getElementById('applyColorEraseBtn'),
+      customBgPicker: document.getElementById('customBgPicker'),
+      brushEraseBtn: document.getElementById('brushEraseBtn'),
+      brushRestoreBtn: document.getElementById('brushRestoreBtn'),
+      brushOffBtn: document.getElementById('brushOffBtn'),
+      brushSizeSlider: document.getElementById('brushSizeSlider'),
+      brushSizeVal: document.getElementById('brushSizeVal'),
+      brushCursor: document.getElementById('brushCursor'),
+      canvasHint: document.getElementById('canvasHint'),
+      toastContainer: document.getElementById('toastContainer'),
+    };
+
+    const previewCtx = el.previewCanvas.getContext('2d');
+
+    /* --- 1. MANAJEMEN TEMA (AUTO / LIGHT / DARK) --- */
+    function isSystemDark() {
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function updateThemeUI() {
+      const current = document.documentElement.getAttribute('data-theme') || 'auto';
+      const effectiveDark = current === 'dark' || (current === 'auto' && isSystemDark());
+      el.iconSun.classList.toggle('hidden', !effectiveDark);
+      el.iconMoon.classList.toggle('hidden', effectiveDark);
+      const labelMap = { auto: 'Auto', light: 'Terang', dark: 'Redup' };
+      el.themeLabel.textContent = labelMap[current] || 'Auto';
+    }
+
+    el.themeToggleBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'auto';
+      const next = current === 'auto' ? 'dark' : (current === 'dark' ? 'light' : 'auto');
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      updateThemeUI();
+      showToast(`Tema diubah ke: ${next === 'auto' ? 'Otomatis (Chrome)' : next === 'dark' ? 'Redup' : 'Terang'}`, 'info');
+    });
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateThemeUI);
+    }
+    updateThemeUI();
+
+    /* --- 2. TOAST & LOADING BERTAHAP --- */
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white border border-slate-700',
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white',
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium pointer-events-auto transition-all duration-300 opacity-0 translate-y-2`;
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function setLoading(show, title = 'Menyiapkan gambar...', subtitle = '', percent = 0, stage = 'Tahap 1/3') {
+      if (show) {
+        el.loadingOverlay.classList.remove('hidden');
+        el.loadingTitle.textContent = title;
+        if (subtitle) el.loadingSubtitle.textContent = subtitle;
+        el.loadingStage.textContent = stage;
+        const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+        el.progressBar.style.width = `${clamped}%`;
+        el.progressText.textContent = `${clamped}%`;
+      } else {
+        el.loadingOverlay.classList.add('hidden');
+      }
+    }
+
+    /* --- 3. RENDERING & OPTIMASI GAMBAR --- */
+    function renderPreview() {
+      if (!state.originalImage) return;
+      const w = state.originalImage.naturalWidth || state.originalImage.width;
+      const h = state.originalImage.naturalHeight || state.originalImage.height;
+
+      el.previewCanvas.width = w;
+      el.previewCanvas.height = h;
+      previewCtx.clearRect(0, 0, w, h);
+
+      if (state.viewMode === 'original') {
+        previewCtx.drawImage(state.originalImage, 0, 0, w, h);
+        return;
+      }
+
+      if (state.bgColor !== 'transparent') {
+        previewCtx.fillStyle = state.bgColor;
+        previewCtx.fillRect(0, 0, w, h);
+      }
+
+      if (state.resultCanvas) {
+        previewCtx.drawImage(state.resultCanvas, 0, 0, w, h);
+      }
+    }
+
+    function pushUndoSnapshot() {
+      if (!state.resultCanvas) return;
+      const ctx = state.resultCanvas.getContext('2d');
+      const snap = ctx.getImageData(0, 0, state.resultCanvas.width, state.resultCanvas.height);
+      state.maskHistory.push(snap);
+      if (state.maskHistory.length > 10) state.maskHistory.shift();
+      el.undoBtn.disabled = state.maskHistory.length === 0;
+    }
+
+    // Resize pintar maks 1280px untuk pemrosesan AI lebih cepat di HP
+    function createResizedWorkingUrl(img) {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      if (w <= MAX_PREVIEW_DIM && h <= MAX_PREVIEW_DIM) {
+        return state.originalDataUrl;
+      }
+      const scale = MAX_PREVIEW_DIM / Math.max(w, h);
+      const nw = Math.round(w * scale);
+      const nh = Math.round(h * scale);
+      const c = document.createElement('canvas');
+      c.width = nw;
+      c.height = nh;
+      c.getContext('2d').drawImage(img, 0, 0, nw, nh);
+      return c.toDataURL('image/png');
+    }
+
+    function loadImageToEditor(src, autoRunMode = 'auto') {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = async () => {
+        state.originalImage = img;
+        state.originalDataUrl = src;
+        state.workingDataUrl = createResizedWorkingUrl(img);
+        state.maskHistory = [];
+        el.undoBtn.disabled = true;
+
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        off.getContext('2d').drawImage(img, 0, 0, w, h);
+        state.resultCanvas = off;
+
+        el.imageInfo.textContent = `${w} × ${h} px`;
+        el.uploadView.classList.add('hidden');
+        el.editorView.classList.remove('hidden');
+
+        setViewMode('result');
+        renderPreview();
+
+        if (autoRunMode === 'auto') {
+          await runSmartBackgroundRemoval();
+        } else if (autoRunMode === 'color') {
+          applyMagicColorRemoval();
+        }
+      };
+      img.onerror = () => showToast('Gagal memuat gambar. Pastikan file valid.', 'error');
+      img.src = src;
+    }
+
+    /* --- 4. AI LAZY-LOADING + TOMBOL BATAL/FALLBACK --- */
+    async function runSmartBackgroundRemoval() {
+      if (!state.workingDataUrl) return;
+      const jobId = ++state.activeJobId;
+      pushUndoSnapshot();
+      setLoading(true, 'Menyiapkan gambar...', 'Menginisialisasi AI lokal di browser.', 12, 'Tahap 1/3');
+
+      try {
+        if (!state.aiModule) {
+          state.aiModule = await import('https://esm.sh/@imgly/background-removal@1.5.5');
+        }
+        if (jobId !== state.activeJobId) return;
+
+        const removeBackground = state.aiModule.removeBackground || state.aiModule.default;
+        if (typeof removeBackground !== 'function') throw new Error('Modul AI tidak tersedia');
+
+        setLoading(true, 'Mendeteksi objek...', 'Memisahkan subjek utama dari latar belakang.', 35, 'Tahap 2/3');
+
+        const blob = await removeBackground(state.workingDataUrl, {
+          progress: (key, current, total) => {
+            if (jobId !== state.activeJobId) return;
+            if (total > 0) {
+              const pct = 30 + (current / total) * 62;
+              const isFetch = key.includes('fetch');
+              setLoading(
+                true,
+                isFetch ? 'Mengunduh model AI...' : 'Mendeteksi objek...',
+                isFetch ? 'Hanya diunduh sekali, selanjutnya instan.' : 'Menyempurnakan tepi objek...',
+                pct,
+                isFetch ? 'Tahap 1/3' : 'Tahap 3/3'
+              );
+            }
+          },
+        });
+
+        if (jobId !== state.activeJobId) return;
+
+        const resultUrl = URL.createObjectURL(blob);
+        const resImg = new Image();
+        resImg.onload = () => {
+          if (jobId !== state.activeJobId) {
+            URL.revokeObjectURL(resultUrl);
+            return;
+          }
+          setLoading(true, 'Selesai!', 'Menerapkan hasil ke pratinjau.', 100, 'Selesai');
+          const ctx = state.resultCanvas.getContext('2d');
+          ctx.clearRect(0, 0, state.resultCanvas.width, state.resultCanvas.height);
+          ctx.drawImage(resImg, 0, 0, state.resultCanvas.width, state.resultCanvas.height);
+          URL.revokeObjectURL(resultUrl);
+          setTimeout(() => {
+            setLoading(false);
+            setViewMode('result');
+            renderPreview();
+            showToast('Background berhasil dihapus dengan AI!', 'success');
+          }, 180);
+        };
+        resImg.src = resultUrl;
+      } catch (err) {
+        if (jobId !== state.activeJobId) return;
+        console.warn('Fallback ke mode Hapus Warna:', err);
+        triggerInstantColorFallback('Beralih ke mode Hapus Warna cepat (koneksi AI lambat/offline).');
+      }
+    }
+
+    function triggerInstantColorFallback(msg = 'Proses AI dibatalkan. Beralih ke Hapus Warna instan!') {
+      state.activeJobId++; // Batalkan job AI yang sedang berjalan
+      autoPickCornerColor();
+      applyMagicColorRemoval(true);
+      setLoading(false);
+      setRemovalTab('color');
+      showToast(msg, 'warning');
+    }
+
+    el.cancelAiFallbackBtn.addEventListener('click', () => triggerInstantColorFallback());
+
+    /* --- 5. MAGIC ERASER / CHROMA KEY --- */
+    function autoPickCornerColor() {
+      if (!state.originalImage) return;
+      const tmp = document.createElement('canvas');
+      tmp.width = state.originalImage.naturalWidth;
+      tmp.height = state.originalImage.naturalHeight;
+      const tCtx = tmp.getContext('2d');
+      tCtx.drawImage(state.originalImage, 0, 0);
+      const pixel = tCtx.getImageData(4, 4, 1, 1).data;
+      const hex = '#' + [pixel[0], pixel[1], pixel[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+      el.targetColorPicker.value = hex;
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      return {
+        r: parseInt(clean.substring(0, 2), 16),
+        g: parseInt(clean.substring(2, 4), 16),
+        b: parseInt(clean.substring(4, 6), 16),
+      };
+    }
+
+    function applyMagicColorRemoval(skipUndo = false) {
+      if (!state.originalImage) return;
+      if (!skipUndo) pushUndoSnapshot();
+
+      const w = state.originalImage.naturalWidth;
+      const h = state.originalImage.naturalHeight;
+      const tolerance = Number(el.toleranceSlider.value);
+      const target = hexToRgb(el.targetColorPicker.value);
+
+      const srcCanvas = document.createElement('canvas');
+      srcCanvas.width = w;
+      srcCanvas.height = h;
+      const srcCtx = srcCanvas.getContext('2d');
+      srcCtx.drawImage(state.originalImage, 0, 0, w, h);
+      const imgData = srcCtx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const softEdge = Math.max(12, tolerance * 0.45);
+
+      for (let i = 0; i < d.length; i += 4) {
+        const dr = d[i] - target.r;
+        const dg = d[i + 1] - target.g;
+        const db = d[i + 2] - target.b;
+        const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+        if (dist <= tolerance) {
+          d[i + 3] = 0;
+        } else if (dist <= tolerance + softEdge) {
+          d[i + 3] = Math.round(d[i + 3] * ((dist - tolerance) / softEdge));
+        }
+      }
+
+      state.resultCanvas.getContext('2d').putImageData(imgData, 0, 0);
+      setViewMode('result');
+      renderPreview();
+    }
+
+    /* --- 6. TOGGLE VIEW, TAB & KUAS --- */
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      el.viewOriginalBtn.className = `px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${mode === 'original' ? 'bg-blue-600 text-white shadow-sm' : 'theme-text-secondary'}`;
+      el.viewResultBtn.className = `px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${mode === 'result' ? 'bg-blue-600 text-white shadow-sm' : 'theme-text-secondary'}`;
+      renderPreview();
+    }
+
+    function setRemovalTab(tab) {
+      const isAi = tab === 'ai';
+      el.modeAiBtn.className = `py-2.5 px-3 rounded-xl text-xs font-bold border-2 transition ${isAi ? 'border-blue-600 bg-blue-600/10 text-blue-600' : 'theme-border theme-surface theme-text-secondary hover:border-blue-400'}`;
+      el.modeColorBtn.className = `py-2.5 px-3 rounded-xl text-xs font-bold border-2 transition ${!isAi ? 'border-blue-600 bg-blue-600/10 text-blue-600' : 'theme-border theme-surface theme-text-secondary hover:border-blue-400'}`;
+      el.aiControls.classList.toggle('hidden', !isAi);
+      el.colorControls.classList.toggle('hidden', isAi);
+    }
+
+    function setBrushMode(mode) {
+      state.brushMode = mode;
+      el.brushEraseBtn.className = `py-2 px-3 rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 transition ${mode === 'erase' ? 'border-rose-500 bg-rose-500/10 text-rose-500 ring-2 ring-rose-500/20' : 'theme-border theme-surface hover:border-rose-400'}`;
+      el.brushRestoreBtn.className = `py-2 px-3 rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 transition ${mode === 'restore' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-500 ring-2 ring-emerald-500/20' : 'theme-border theme-surface hover:border-emerald-400'}`;
+
+      if (mode === 'none') {
+        el.brushOffBtn.classList.add('hidden');
+        el.previewCanvas.style.cursor = 'default';
+        el.brushCursor.style.display = 'none';
+        el.canvasHint.textContent = 'Tip: Gunakan mode Kuas di panel kanan untuk merapikan tepi secara manual.';
+      } else if (mode === 'eyedropper') {
+        el.brushOffBtn.classList.remove('hidden');
+        el.previewCanvas.style.cursor = 'crosshair';
+        el.brushCursor.style.display = 'none';
+        el.canvasHint.textContent = 'Klik area warna background pada foto untuk dihapus.';
+      } else {
+        setViewMode('result');
+        el.brushOffBtn.classList.remove('hidden');
+        el.previewCanvas.style.cursor = 'none';
+        el.canvasHint.textContent = mode === 'erase' ? 'Mode Hapus: Usap area yang ingin dihapus.' : 'Mode Pulihkan: Usap area yang ingin dikembalikan.';
+      }
+    }
+
+    function getCanvasCoords(clientX, clientY) {
+      const rect = el.previewCanvas.getBoundingClientRect();
+      const scaleX = el.previewCanvas.width / rect.width;
+      const scaleY = el.previewCanvas.height / rect.height;
+      return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY, scale: scaleX };
+    }
+
+    function applyBrushStroke(from, to) {
+      if (!state.resultCanvas || !state.originalImage) return;
+      const ctx = state.resultCanvas.getContext('2d');
+      const radius = state.brushSize * (from.scale || 1);
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = radius;
+      if (state.brushMode === 'erase') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.stroke();
+      } else if (state.brushMode === 'restore') {
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.arc(to.x, to.y, radius / 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(state.originalImage, 0, 0, state.resultCanvas.width, state.resultCanvas.height);
+      }
+      ctx.restore();
+      renderPreview();
+    }
+
+    /* --- 7. DEMO INSTAN --- */
+    function createDemoSvgDataUrl(type) {
+      let svg = '';
+      if (type === 'person') {
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500"><rect width="500" height="500" fill="#e2e8f0"/><circle cx="250" cy="185" r="78" fill="#f5c6a5"/><path d="M170 175 C170 95, 330 95, 330 175 C315 135, 185 135, 170 175 Z" fill="#1e293b"/><circle cx="222" cy="185" r="7" fill="#1e293b"/><circle cx="278" cy="185" r="7" fill="#1e293b"/><path d="M230 222 Q250 240 270 222" stroke="#9a3412" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M110 500 C110 330, 175 290, 250 290 C325 290, 390 330, 390 500 Z" fill="#2563eb"/><polygon points="225,292 250,355 275,292" fill="#ffffff"/></svg>`;
+      } else if (type === 'product') {
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500"><rect width="500" height="500" fill="#dbeafe"/><rect x="175" y="130" width="150" height="250" rx="28" fill="#0f172a"/><rect x="200" y="95" width="100" height="45" rx="12" fill="#334155"/><rect x="195" y="195" width="110" height="120" rx="16" fill="#38bdf8"/><text x="250" y="262" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="24" fill="#0f172a">PRO</text><ellipse cx="250" cy="402" rx="90" ry="16" fill="#93c5fd"/></svg>`;
+      } else {
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500"><rect width="500" height="500" fill="#ffffff"/><path d="M250 75 L302 182 L420 198 L335 280 L355 398 L250 342 L145 398 L165 280 L80 198 L198 182 Z" fill="#f59e0b" stroke="#b45309" stroke-width="14" stroke-linejoin="round"/><circle cx="250" cy="245" r="42" fill="#fef3c7"/></svg>`;
+      }
+      return 'data:image/svg+xml;base64,' + btoa(svg);
+    }
+
+    const demoUrls = {
+      person: createDemoSvgDataUrl('person'),
+      product: createDemoSvgDataUrl('product'),
+      logo: createDemoSvgDataUrl('logo'),
+    };
+    document.getElementById('demoThumbPerson').innerHTML = `<img src="${demoUrls.person}" class="w-full h-full object-cover" alt="Demo Pasfoto" />`;
+    document.getElementById('demoThumbProduct').innerHTML = `<img src="${demoUrls.product}" class="w-full h-full object-cover" alt="Demo Produk" />`;
+    document.getElementById('demoThumbLogo').innerHTML = `<img src="${demoUrls.logo}" class="w-full h-full object-cover" alt="Demo Stiker" />`;
+
+    /* --- 8. EVENT LISTENERS --- */
+    el.selectFileBtn.addEventListener('click', (e) => { e.stopPropagation(); el.fileInput.click(); });
+    el.dropZone.addEventListener('click', () => el.fileInput.click());
+    el.uploadNewBtn.addEventListener('click', () => el.fileInput.click());
+    el.logoResetBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      state.activeJobId++;
+      setLoading(false);
+      el.editorView.classList.add('hidden');
+      el.uploadView.classList.remove('hidden');
+      setBrushMode('none');
+    });
+
+    function handleFileSelected(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Mohon pilih file gambar (PNG, JPG, atau WEBP).', 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => loadImageToEditor(ev.target.result, 'auto');
+      reader.readAsDataURL(file);
+    }
+
+    el.fileInput.addEventListener('change', (e) => {
+      if (e.target.files?.[0]) handleFileSelected(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach(evt => {
+      el.dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        el.dropZone.classList.add('border-blue-500');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+      el.dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        el.dropZone.classList.remove('border-blue-500');
+      });
+    });
+    el.dropZone.addEventListener('drop', (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleFileSelected(file);
+    });
+
+    document.querySelectorAll('.demo-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.demo;
+        if (demoUrls[key]) {
+          loadImageToEditor(demoUrls[key], 'none');
+          setTimeout(() => {
+            autoPickCornerColor();
+            el.toleranceSlider.value = key === 'logo' ? 40 : 28;
+            el.toleranceVal.textContent = el.toleranceSlider.value;
+            applyMagicColorRemoval(true);
+            setRemovalTab('color');
+            showToast('Gambar demo berhasil diproses secara instan!', 'success');
+          }, 80);
+        }
+      });
+    });
+
+    el.viewOriginalBtn.addEventListener('click', () => setViewMode('original'));
+    el.viewResultBtn.addEventListener('click', () => setViewMode('result'));
+    el.modeAiBtn.addEventListener('click', () => setRemovalTab('ai'));
+    el.modeColorBtn.addEventListener('click', () => setRemovalTab('color'));
+    el.runAiBtn.addEventListener('click', () => runSmartBackgroundRemoval());
+
+    el.toleranceSlider.addEventListener('input', (e) => el.toleranceVal.textContent = e.target.value);
+    el.applyColorEraseBtn.addEventListener('click', () => {
+      applyMagicColorRemoval();
+      showToast('Filter hapus warna diterapkan.', 'success');
+    });
+    el.pickColorCanvasBtn.addEventListener('click', () => {
+      setBrushMode('eyedropper');
+      showToast('Klik warna background di foto yang ingin dihapus.', 'info');
+    });
+
+    document.querySelectorAll('.bg-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.bg-swatch').forEach(b => b.classList.remove('border-blue-600', 'ring-2', 'ring-blue-500/30'));
+        btn.classList.add('border-blue-600', 'ring-2', 'ring-blue-500/30');
+        state.bgColor = btn.dataset.bg;
+        setViewMode('result');
+        renderPreview();
+      });
+    });
+
+    el.customBgPicker.addEventListener('input', (e) => {
+      state.bgColor = e.target.value;
+      setViewMode('result');
+      renderPreview();
+    });
+
+    el.brushEraseBtn.addEventListener('click', () => setBrushMode(state.brushMode === 'erase' ? 'none' : 'erase'));
+    el.brushRestoreBtn.addEventListener('click', () => setBrushMode(state.brushMode === 'restore' ? 'none' : 'restore'));
+    el.brushOffBtn.addEventListener('click', () => setBrushMode('none'));
+    el.brushSizeSlider.addEventListener('input', (e) => {
+      state.brushSize = Number(e.target.value);
+      el.brushSizeVal.textContent = `${state.brushSize} px`;
+      el.brushCursor.style.width = `${state.brushSize}px`;
+      el.brushCursor.style.height = `${state.brushSize}px`;
+    });
+
+    function handlePointerStart(clientX, clientY) {
+      if (state.brushMode === 'eyedropper') {
+        const pt = getCanvasCoords(clientX, clientY);
+        const tmp = document.createElement('canvas');
+        tmp.width = state.originalImage.naturalWidth;
+        tmp.height = state.originalImage.naturalHeight;
+        const tCtx = tmp.getContext('2d');
+        tCtx.drawImage(state.originalImage, 0, 0);
+        const p = tCtx.getImageData(Math.floor(pt.x), Math.floor(pt.y), 1, 1).data;
+        const hex = '#' + [p[0], p[1], p[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+        el.targetColorPicker.value = hex;
+        setBrushMode('none');
+        applyMagicColorRemoval();
+        showToast(`Warna ${hex.toUpperCase()} dipilih & dihapus!`, 'success');
+        return;
+      }
+      if (state.brushMode === 'erase' || state.brushMode === 'restore') {
+        pushUndoSnapshot();
+        state.isDrawing = true;
+        const pt = getCanvasCoords(clientX, clientY);
+        state.lastPoint = pt;
+        applyBrushStroke(pt, pt);
+      }
+    }
+
+    function handlePointerMove(clientX, clientY) {
+      if (state.brushMode === 'erase' || state.brushMode === 'restore') {
+        el.brushCursor.style.display = 'block';
+        el.brushCursor.style.left = `${clientX}px`;
+        el.brushCursor.style.top = `${clientY}px`;
+        el.brushCursor.style.width = `${state.brushSize}px`;
+        el.brushCursor.style.height = `${state.brushSize}px`;
+      }
+      if (!state.isDrawing) return;
+      const pt = getCanvasCoords(clientX, clientY);
+      applyBrushStroke(state.lastPoint, pt);
+      state.lastPoint = pt;
+    }
+
+    function handlePointerEnd() {
+      state.isDrawing = false;
+      state.lastPoint = null;
+    }
+
+    el.previewCanvas.addEventListener('mousedown', (e) => handlePointerStart(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', handlePointerEnd);
+    el.previewCanvas.addEventListener('mouseleave', () => el.brushCursor.style.display = 'none');
+
+    el.previewCanvas.addEventListener('touchstart', (e) => {
+      if (state.brushMode === 'none') return;
+      e.preventDefault();
+      handlePointerStart(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    el.previewCanvas.addEventListener('touchmove', (e) => {
+      if (state.brushMode === 'none') return;
+      e.preventDefault();
+      handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    el.previewCanvas.addEventListener('touchend', handlePointerEnd);
+
+    el.undoBtn.addEventListener('click', () => {
+      if (state.maskHistory.length === 0 || !state.resultCanvas) return;
+      state.resultCanvas.getContext('2d').putImageData(state.maskHistory.pop(), 0, 0);
+      el.undoBtn.disabled = state.maskHistory.length === 0;
+      renderPreview();
+      showToast('Perubahan terakhir diurungkan.', 'info');
+    });
+
+    el.downloadBtn.addEventListener('click', () => {
+      if (!state.resultCanvas) return;
+      const out = document.createElement('canvas');
+      out.width = state.resultCanvas.width;
+      out.height = state.resultCanvas.height;
+      const ctx = out.getContext('2d');
+      if (state.bgColor !== 'transparent') {
+        ctx.fillStyle = state.bgColor;
+        ctx.fillRect(0, 0, out.width, out.height);
+      }
+      ctx.drawImage(state.resultCanvas, 0, 0);
+      const link = document.createElement('a');
+      link.download = `hapusbg-${Date.now()}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('Gambar PNG berhasil diunduh!', 'success');
+    });
+  </script>
+</body>
+</html>
