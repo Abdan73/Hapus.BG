@@ -10,17 +10,140 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="HapusBG" />
-  <!-- Favicon Ikon Penghapus Pensil (SVG Data URL) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' transform='translate(10,10) scale(1.83)'%3E%3Cpath d='m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21'/%3E%3Cpath d='M22 21H7'/%3E%3Cpath d='m5 11 9 9'/%3E%3C/g%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' transform='translate(10,10) scale(1.83)'%3E%3Cpath d='m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21'/%3E%3Cpath d='M22 21H7'/%3E%3Cpath d='m5 11 9 9'/%3E%3C/g%3E%3C/svg%3E" />
-  <!-- Web App Manifest Inline (PWA) -->
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22HapusBG%20Gratis%20%E2%80%94%20Hapus%20Background%20Foto%22%2C%22short_name%22%3A%22HapusBG%22%2C%22description%22%3A%22Hapus%20background%20foto%20otomatis%20gratis%20dan%20aman%20di%20browser.%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2748%27%2520fill%3D%27%25232563eb%27%2F%253E%253Cg%2520fill%3D%27none%27%2520stroke%3D%27%2523ffffff%27%2520stroke-width%3D%2712%27%2520stroke-linecap%3D%27round%27%2520stroke-linejoin%3D%27round%27%2520transform%3D%27translate(30%2C30)%2520scale(5.5)%27%253E%253Cpath%2520d%3D%27m7%252021-4.3-4.3c-1-1-1-2.5%25200-3.4l9.6-9.6c1-1%25202.5-1%25203.4%25200l5.6%25205.6c1%25201%25201%25202.5%25200%25203.4L13%252021%27%2F%253E%253Cpath%2520d%3D%27M22%252021H7%27%2F%253E%253Cpath%2520d%3D%27m5%252011%25209%25209%27%2F%253E%253C%2Fg%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27128%27%2520fill%3D%27%25232563eb%27%2F%253E%253Cg%2520fill%3D%27none%27%2520stroke%3D%27%2523ffffff%27%2520stroke-width%3D%2732%27%2520stroke-linecap%3D%27round%27%2520stroke-linejoin%3D%27round%27%2520transform%3D%27translate(80%2C80)%2520scale(14.66)%27%253E%253Cpath%2520d%3D%27m7%252021-4.3-4.3c-1-1-1-2.5%25200-3.4l9.6-9.6c1-1%25202.5-1%25203.4%25200l5.6%25205.6c1%25201%25201%25202.5%25200%25203.4L13%252021%27%2F%253E%253Cpath%2520d%3D%27M22%252021H7%27%2F%253E%253Cpath%2520d%3D%27m5%252011%25209%25209%27%2F%253E%253C%2Fg%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <!-- Favicon & Apple Touch Icon (akan di-upgrade otomatis ke PNG 192/512 oleh script PWA) -->
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' transform='translate(10,10) scale(1.83)'%3E%3Cpath d='m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21'/%3E%3Cpath d='M22 21H7'/%3E%3Cpath d='m5 11 9 9'/%3E%3C/g%3E%3C/svg%3E" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' transform='translate(10,10) scale(1.83)'%3E%3Cpath d='m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21'/%3E%3Cpath d='M22 21H7'/%3E%3Cpath d='m5 11 9 9'/%3E%3C/g%3E%3C/svg%3E" />
+  <!-- Web App Manifest PWA (diisi Blob PNG dinamis agar ikon Android tidak jadi titik) -->
+  <link id="pwaManifestLink" rel="manifest" href="" />
   <!-- Preconnect untuk mempercepat DNS/TLS font & CDN -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Generator Ikon PNG + Manifest Blob + Service Worker Inline (Anti Titik di Android) -->
+  <script>
+    (function () {
+      function renderAppIconPng(size, maskable = false) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Latar belakang biru penuh untuk maskable; rounded squircle untuk ikon standar
+        ctx.fillStyle = '#2563eb';
+        if (maskable) {
+          ctx.fillRect(0, 0, size, size);
+        } else {
+          const r = size * 0.22;
+          ctx.beginPath();
+          ctx.roundRect(0, 0, size, size, r);
+          ctx.fill();
+        }
+
+        // Highlight tipis di bagian atas
+        const grad = ctx.createLinearGradient(0, 0, 0, size);
+        grad.addColorStop(0, 'rgba(255,255,255,0.18)');
+        grad.addColorStop(1, 'rgba(15,23,42,0.12)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Gambar ikon penghapus pensil (aman di dalam safe-zone maskable 80%)
+        const safeScale = maskable ? 0.62 : 0.72;
+        const pad = (size * (1 - safeScale)) / 2;
+        const scale = (size * safeScale) / 24;
+
+        ctx.save();
+        ctx.translate(pad, pad);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const p1 = new Path2D('m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21');
+        const p2 = new Path2D('M22 21H7');
+        const p3 = new Path2D('m5 11 9 9');
+        ctx.stroke(p1);
+        ctx.stroke(p2);
+        ctx.stroke(p3);
+        ctx.restore();
+
+        return canvas.toDataURL('image/png');
+      }
+
+      try {
+        const icon48 = renderAppIconPng(48, false);
+        const icon180 = renderAppIconPng(180, false);
+        const icon192 = renderAppIconPng(192, false);
+        const icon192Mask = renderAppIconPng(192, true);
+        const icon512 = renderAppIconPng(512, false);
+        const icon512Mask = renderAppIconPng(512, true);
+
+        const fav = document.getElementById('faviconLink');
+        if (fav) {
+          fav.type = 'image/png';
+          fav.href = icon48;
+        }
+        const apple = document.getElementById('appleTouchIconLink');
+        if (apple) {
+          apple.href = icon180;
+        }
+
+        const manifestObj = {
+          name: 'HapusBG Gratis — Hapus Background Foto',
+          short_name: 'HapusBG',
+          description: 'Hapus background foto otomatis gratis, privat, dan cepat langsung di perangkat.',
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#0f172a',
+          theme_color: '#2563eb',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: icon192Mask, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: icon512Mask, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          ],
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        // Simpan preview ikon untuk modal promo install
+        window.__hapusBgIcons = { icon192, icon512 };
+
+        // Daftarkan Service Worker inline (hanya berjalan di HTTPS / localhost)
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          const swCode = `
+            const CACHE_NAME = 'hapusbg-pwa-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+              e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        console.warn('PWA icon setup fallback:', err);
+      }
+    })();
+  </script>
 
   <!-- Inisialisasi tema lebih awal agar tidak berkedip (no FOUC) -->
   <script>
@@ -200,6 +323,14 @@
       animation: shimmerProgress 1.6s linear infinite;
     }
 
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     /* Indikator kursor kuas pada canvas */
     #brushCursor {
       pointer-events: none;
@@ -262,13 +393,65 @@
   <!-- Toast / Notifikasi (Pengganti alert()) -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
 
+  <!-- POP-UP PROMO / IKLAN INSTALL PWA -->
+  <div id="installAdModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-pop-in w-full max-w-md theme-surface border rounded-3xl shadow-2xl overflow-hidden">
+      <!-- Banner Promo -->
+      <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 px-5 py-3.5 text-white flex items-center justify-between">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full">
+          <span>&#9889;</span> Promo Aplikasi Resmi
+        </span>
+        <button type="button" id="closeInstallAdBtn" aria-label="Tutup pop-up"
+          class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold transition">
+          &times;
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <div class="flex items-center gap-4">
+          <img id="installModalIcon" src="" alt="Ikon HapusBG"
+            class="w-16 h-16 rounded-2xl shadow-lg border border-blue-500/20 shrink-0 bg-blue-600" />
+          <div>
+            <h2 class="text-lg font-extrabold tracking-tight">Install hapus.bg di HP</h2>
+            <p class="text-xs theme-text-muted mt-0.5">
+              Akses 1-tap tanpa buka browser, ikon penuh tajam, &amp; cache model AI lebih cepat.
+            </p>
+          </div>
+        </div>
+
+        <ul class="mt-4 space-y-2 text-xs theme-text-secondary theme-muted p-3.5 rounded-2xl border">
+          <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">&#10003;</span> Ikon aplikasi PNG 192/512px (bukan titik lagi)</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">&#10003;</span> Mode layar penuh ala aplikasi native Android</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">&#10003;</span> 100% gratis, tanpa watermark &amp; tanpa login</li>
+        </ul>
+
+        <!-- Panduan manual jika browser memblokir prompt otomatis -->
+        <div id="installManualGuide" class="hidden mt-3 text-[11px] leading-relaxed text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3">
+          <strong>Cara pasang manual:</strong> Ketuk menu <strong>&#8942; (titik tiga)</strong> di Chrome Android atau ikon <strong>Share</strong> di Safari, lalu pilih <strong>&ldquo;Tambahkan ke Layar Utama&rdquo; / &ldquo;Install App&rdquo;</strong>.
+        </div>
+
+        <div class="mt-5 flex items-center gap-2.5">
+          <button type="button" id="dismissInstallAdBtn"
+            class="flex-1 py-3 px-4 rounded-2xl theme-muted border hover:border-slate-400 text-xs sm:text-sm font-semibold transition active:scale-95">
+            Nanti Saja
+          </button>
+          <button type="button" id="confirmInstallAdBtn"
+            class="flex-[1.5] py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/30 transition active:scale-95">
+            Install Sekarang
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 1. HEADER MINIMALIS -->
   <header class="theme-header backdrop-blur-md border-b sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <!-- Logo -->
       <a href="#" id="logoResetBtn" class="flex items-center gap-2.5 group">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm shadow-blue-600/30 group-hover:bg-blue-700 transition">
-          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm shadow-blue-600/30 group-hover:bg-blue-700 transition overflow-hidden">
+          <img id="headerLogoIcon" src="" alt="Logo hapus.bg" class="w-full h-full object-cover hidden" />
+          <svg id="headerLogoSvg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />
             <path d="M22 21H7" />
             <path d="m5 11 9 9" />
@@ -280,9 +463,17 @@
         </div>
       </a>
 
-      <!-- Badge Gratis & Toggle Tema -->
+      <!-- Badge Gratis, Tombol Install PWA & Toggle Tema -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+        <button type="button" id="headerInstallBtn"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm shadow-blue-600/25 transition active:scale-95">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Install App</span>
+        </button>
+
+        <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           100% Gratis &amp; Privat
         </span>
@@ -485,7 +676,7 @@
               <!-- Tombol Batal / Fallback Instan -->
               <button type="button" id="cancelAiFallbackBtn"
                 class="mt-5 px-4 py-2 rounded-xl theme-surface border theme-border-strong hover:border-blue-500 text-xs font-semibold shadow-sm transition active:scale-95">
-                ⚡ Batal &amp; Pakai Hapus Warna Instan
+                &#9889; Batal &amp; Pakai Hapus Warna Instan
               </button>
             </div>
           </div>
@@ -549,11 +740,11 @@
             <div class="grid grid-cols-2 gap-2 mb-3">
               <button type="button" id="modeAiBtn"
                 class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-600/10 text-blue-600 transition">
-                ✨ AI Otomatis
+                &#10024; AI Otomatis
               </button>
               <button type="button" id="modeColorBtn"
                 class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 theme-border theme-surface theme-text-secondary hover:border-blue-400 transition">
-                🪄 Hapus Warna
+                &#129668; Hapus Warna
               </button>
             </div>
 
@@ -699,6 +890,7 @@
       isCropping: false,
       cropRect: null,          // { x, y, w, h } dalam piksel relatif terhadap canvasWrapper
       cropDrag: null,          // { dir, startX, startY, startRect, bounds }
+      deferredInstallPrompt: null,
     };
 
     const el = {
@@ -706,6 +898,15 @@
       iconSun: document.getElementById('iconSun'),
       iconMoon: document.getElementById('iconMoon'),
       themeLabel: document.getElementById('themeLabel'),
+      headerInstallBtn: document.getElementById('headerInstallBtn'),
+      headerLogoIcon: document.getElementById('headerLogoIcon'),
+      headerLogoSvg: document.getElementById('headerLogoSvg'),
+      installAdModal: document.getElementById('installAdModal'),
+      installModalIcon: document.getElementById('installModalIcon'),
+      installManualGuide: document.getElementById('installManualGuide'),
+      closeInstallAdBtn: document.getElementById('closeInstallAdBtn'),
+      dismissInstallAdBtn: document.getElementById('dismissInstallAdBtn'),
+      confirmInstallAdBtn: document.getElementById('confirmInstallAdBtn'),
       uploadView: document.getElementById('uploadView'),
       editorView: document.getElementById('editorView'),
       dropZone: document.getElementById('dropZone'),
@@ -763,6 +964,86 @@
     };
 
     const previewCtx = el.previewCanvas.getContext('2d');
+
+    /* --- 0. PWA ICON SYNC & POP-UP IKLAN INSTALL --- */
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function syncPngIconsToUI() {
+      const icons = window.__hapusBgIcons;
+      if (!icons?.icon192) return;
+      el.installModalIcon.src = icons.icon512 || icons.icon192;
+      el.headerLogoIcon.src = icons.icon192;
+      el.headerLogoIcon.classList.remove('hidden');
+      el.headerLogoSvg.classList.add('hidden');
+    }
+    syncPngIconsToUI();
+
+    function openInstallAdModal(forceManualGuide = false) {
+      syncPngIconsToUI();
+      const showGuide = forceManualGuide || !state.deferredInstallPrompt;
+      el.installManualGuide.classList.toggle('hidden', !showGuide);
+      el.confirmInstallAdBtn.textContent = state.deferredInstallPrompt ? 'Install Sekarang' : 'Lihat Cara Pasang';
+      el.installAdModal.classList.remove('hidden');
+    }
+
+    function closeInstallAdModal(snooze = true) {
+      el.installAdModal.classList.add('hidden');
+      if (snooze) {
+        try { localStorage.setItem('hapusbg_install_ad_snooze_until', String(Date.now() + 24 * 60 * 60 * 1000)); } catch (e) {}
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+      el.headerInstallBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      state.deferredInstallPrompt = null;
+      el.headerInstallBtn.classList.add('hidden');
+      closeInstallAdModal(false);
+      showToast('hapus.bg berhasil di-install ke layar utama!', 'success');
+    });
+
+    if (isStandaloneApp()) {
+      el.headerInstallBtn.classList.add('hidden');
+    }
+
+    el.headerInstallBtn.addEventListener('click', () => openInstallAdModal(false));
+    el.closeInstallAdBtn.addEventListener('click', () => closeInstallAdModal(true));
+    el.dismissInstallAdBtn.addEventListener('click', () => closeInstallAdModal(true));
+    el.installAdModal.addEventListener('click', (e) => {
+      if (e.target === el.installAdModal) closeInstallAdModal(true);
+    });
+
+    el.confirmInstallAdBtn.addEventListener('click', async () => {
+      if (state.deferredInstallPrompt) {
+        const promptEvt = state.deferredInstallPrompt;
+        promptEvt.prompt();
+        const choice = await promptEvt.userChoice;
+        state.deferredInstallPrompt = null;
+        closeInstallAdModal(choice.outcome !== 'accepted');
+        if (choice.outcome === 'accepted') {
+          showToast('Memasang aplikasi hapus.bg...', 'success');
+        }
+      } else {
+        el.installManualGuide.classList.remove('hidden');
+        showToast('Ikuti langkah menu titik tiga / Share untuk pasang.', 'info');
+      }
+    });
+
+    // Tampilkan pop-up iklan install setelah jeda singkat (jika belum di-standalone & tidak di-snooze)
+    setTimeout(() => {
+      if (isStandaloneApp()) return;
+      let snoozeUntil = 0;
+      try { snoozeUntil = Number(localStorage.getItem('hapusbg_install_ad_snooze_until') || '0'); } catch (e) {}
+      if (Date.now() > snoozeUntil) {
+        openInstallAdModal(false);
+      }
+    }, 2200);
 
     /* --- 1. MANAJEMEN TEMA (AUTO / LIGHT / DARK) --- */
     function isSystemDark() {
